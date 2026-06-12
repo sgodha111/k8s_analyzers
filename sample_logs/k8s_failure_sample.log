@@ -1,0 +1,39 @@
+2026-06-12T10:14:02Z namespace=payments pod=checkout-api-7d8f6b9c8d-4k2nq container=api level=INFO msg="Starting checkout api version 2.4.1"
+2026-06-12T10:14:04Z namespace=payments pod=checkout-api-7d8f6b9c8d-4k2nq container=api level=ERROR msg="Failed to connect to dependency postgres.payments.svc.cluster.local:5432: connection refused"
+2026-06-12T10:14:05Z namespace=payments pod=checkout-api-7d8f6b9c8d-4k2nq container=api level=ERROR msg="Unhandled exception during startup"
+2026-06-12T10:14:05Z namespace=payments pod=checkout-api-7d8f6b9c8d-4k2nq container=api level=FATAL msg="Application startup failed"
+
+Events:
+Type     Reason             Age                  From               Message
+----     ------             ----                 ----               -------
+Normal   Scheduled          9m                   default-scheduler  Successfully assigned payments/checkout-api-7d8f6b9c8d-4k2nq to worker-node-02
+Warning  Unhealthy          8m45s                kubelet            Readiness probe failed: Get "http://10.244.2.31:8080/ready": dial tcp 10.244.2.31:8080: connection refused
+Warning  Unhealthy          8m32s                kubelet            Liveness probe failed: HTTP probe failed with statuscode: 500
+Warning  BackOff            8m10s                kubelet            Back-off restarting failed container api in pod checkout-api-7d8f6b9c8d-4k2nq_payments
+Warning  FailedMount        7m58s                kubelet            Unable to attach or mount volumes: unmounted volumes=[app-config], unattached volumes=[app-config kube-api-access-xcd9p]: timed out waiting for the condition
+Warning  FailedScheduling   7m40s                default-scheduler  0/3 nodes are available: 2 Insufficient cpu, 1 node(s) had untolerated taint {dedicated: gpu}
+Warning  Failed             7m22s                kubelet            Failed to pull image "registry.example.com/payments/checkout-api:2.4.1": pull access denied, repository does not exist or may require authorization
+Warning  Failed             7m21s                kubelet            Error: ImagePullBackOff
+
+ContainerStatuses:
+name: api
+state:
+  waiting:
+    reason: CrashLoopBackOff
+lastState:
+  terminated:
+    reason: OOMKilled
+    exitCode: 137
+restartCount: 6
+
+RBAC check:
+Error from server (Forbidden): pods is forbidden: User "system:serviceaccount:payments:checkout-reader" cannot list resource "pods" in API group "" in the namespace "payments"
+
+Manifest validation:
+error converting YAML to JSON: yaml: line 31: did not find expected key
+unknown field "resouces" in io.k8s.api.core.v1.Container
+
+Suggested operator notes:
+- The pod is restarting because the application fails during startup.
+- Readiness and liveness probes begin failing before Kubernetes backs off restarts.
+- The image pull and RBAC messages are separate issues that may appear in the same deployment test.

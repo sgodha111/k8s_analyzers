@@ -1,0 +1,173 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log Analysis by Shubham</title>
+    <link rel="stylesheet" href="{% static 'analyzer/styles.css' %}">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Kubernetes diagnostics</p>
+                <h1>Log Analysis by Shubham</h1>
+            </div>
+            <span class="runtime-badge">Local</span>
+        </header>
+
+        <main class="workspace">
+            <section class="upload-pane" aria-labelledby="upload-title">
+                <div class="section-heading">
+                    <p class="eyebrow">Input</p>
+                    <h2 id="upload-title">Upload File</h2>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" class="upload-form">
+                    {% csrf_token %}
+                    <label class="drop-zone" for="{{ form.log_file.id_for_label }}">
+                        <span class="drop-title">Choose a file</span>
+                        <span class="drop-meta" data-file-name>Any file type, up to 25 MB</span>
+                        {{ form.log_file }}
+                    </label>
+                    {% if form.log_file.errors %}
+                        <div class="form-error">{{ form.log_file.errors|striptags }}</div>
+                    {% endif %}
+
+                    <label class="field-label" for="{{ form.context_notes.id_for_label }}">{{ form.context_notes.label }}</label>
+                    {{ form.context_notes }}
+                    {% if form.context_notes.errors %}
+                        <div class="form-error">{{ form.context_notes.errors|striptags }}</div>
+                    {% endif %}
+
+                    <button class="primary-button" type="submit">Analyze</button>
+                    <p class="privacy-note">Files are processed locally by Django and are not saved.</p>
+                </form>
+            </section>
+
+            <section class="result-pane" aria-live="polite">
+                {% if result %}
+                    <div class="result-toolbar">
+                        <h2>Analysis Result</h2>
+                        <form method="get" action="{% url 'analyzer:index' %}">
+                            <button class="secondary-button" type="submit">Clear Analysis</button>
+                        </form>
+                    </div>
+
+                    <div class="overall severity-{{ result.overall.severity }}">
+                        <div>
+                            <p class="eyebrow">{{ result.analysis_method }}</p>
+                            <h2>{{ result.overall.status }}</h2>
+                            <p>{{ result.overall.summary }}</p>
+                        </div>
+                        <div class="score">
+                            <span>{{ result.overall.confidence }}%</span>
+                            <small>{{ result.overall.severity_label }}</small>
+                        </div>
+                    </div>
+
+                    <div class="metric-grid">
+                        {% for item in result.metadata %}
+                            <div class="metric">
+                                <span>{{ item.label }}</span>
+                                <strong>{{ item.value }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="split-grid">
+                        <div class="summary-block">
+                            <h3>Severity</h3>
+                            <div class="pill-row">
+                                {% for item in result.severity_counts %}
+                                    <span class="pill severity-{{ item.severity }}">{{ item.label }} {{ item.value }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="summary-block">
+                            <h3>Log Levels</h3>
+                            <div class="pill-row">
+                                {% for item in result.log_levels %}
+                                    <span class="pill neutral">{{ item.label }} {{ item.value }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if result.findings %}
+                        <div class="findings">
+                            <div class="section-heading">
+                                <p class="eyebrow">Diagnosis</p>
+                                <h2>Findings</h2>
+                            </div>
+                            {% for finding in result.findings %}
+                                <article class="finding-card severity-border-{{ finding.severity }}">
+                                    <div class="finding-head">
+                                        <div>
+                                            <span class="severity-chip severity-{{ finding.severity }}">{{ finding.severity_label }}</span>
+                                            <h3>{{ finding.title }}</h3>
+                                            <p>{{ finding.explanation }}</p>
+                                        </div>
+                                        <div class="finding-count">
+                                            <strong>{{ finding.total_occurrences }}</strong>
+                                            <span>signals</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="evidence">
+                                        <h4>Evidence</h4>
+                                        {% for item in finding.evidence %}
+                                            <p><span>Line {{ item.line_number }}</span>{{ item.text }}</p>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="next-steps">
+                                        <h4>Next Steps</h4>
+                                        <ul>
+                                            {% for step in finding.next_steps %}
+                                                <li>{{ step }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+
+                        {% if result.commands %}
+                            <div class="command-block">
+                                <h3>Suggested Commands</h3>
+                                {% for command in result.commands %}
+                                    <code>{{ command }}</code>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="empty-state compact">
+                            <h2>No known issue signature found</h2>
+                            <p>The extracted content did not match the current Kubernetes ruleset.</p>
+                        </div>
+                    {% endif %}
+
+                    {% if result.notes %}
+                        <div class="notes">
+                            <h3>Notes</h3>
+                            {% for note in result.notes %}
+                                <p>{{ note }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state">
+                        <p class="eyebrow">Waiting</p>
+                        <h2>Ready for analysis</h2>
+                        <p>No file loaded.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+
+    <script src="{% static 'analyzer/app.js' %}"></script>
+</body>
+</html>
