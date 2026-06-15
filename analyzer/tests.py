@@ -36,7 +36,7 @@ class AnalyzerViewTests(TestCase):
         response = self.client.get(reverse('analyzer:index'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Log Analysis by Shubham')
+        self.assertContains(response, 'K8s LogPilot')
 
     def test_upload_runs_analysis(self):
         uploaded = SimpleUploadedFile(
@@ -60,3 +60,10 @@ class AnalyzerViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Ready for analysis')
         self.assertNotContains(response, 'Clear Analysis')
+
+    def test_sample_result_page_loads(self):
+        response = self.client.get(reverse('analyzer:sample_result'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Container is repeatedly restarting')
+        self.assertContains(response, 'Clear Analysis')

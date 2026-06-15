@@ -19,5 +19,5 @@ echo "Installing required Python packages..."
 echo "Applying Django database migrations..."
 .venv/bin/python manage.py migrate --noinput
 
-echo "Starting Log Analysis by Shubham at http://${HOST}:${PORT}/"
+echo "Starting K8s LogPilot at http://${HOST}:${PORT}/"
 exec .venv/bin/python manage.py runserver "${HOST}:${PORT}" --noreload

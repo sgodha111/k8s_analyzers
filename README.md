@@ -1,48 +1,248 @@
-# Log Analysis by Shubham
+# K8s LogPilot
 
 Version: `1.0.0`
 
-A local Django application for uploading Kubernetes logs, events, manifests, or support bundles and getting an issue-focused analysis.
+K8s LogPilot is a local Kubernetes log analysis dashboard. It lets a user upload logs, event output, manifests, or support bundles and then highlights likely Kubernetes issues with evidence, severity, confidence, next steps, and useful `kubectl` commands.
 
-## What This App Does
+The app is designed for local troubleshooting. Uploaded files are processed in memory by the local Django app and are not saved.
 
-- Lets a user upload a file from the browser.
-- Accepts any file type up to 25 MB.
-- Extracts readable text from plain text, gzip, zip, and binary-like files.
-- Uses a local Kubernetes analysis ruleset to identify likely issues.
-- Displays severity, confidence, evidence lines, next steps, and suggested `kubectl` commands.
-- Lets the user clear the result and return the screen to the original state.
-- Processes files locally and does not save uploaded files.
+## What You Get
 
-## Quick Start Later
+- Browser-based upload dashboard.
+- Local Kubernetes issue analysis.
+- Evidence lines from the uploaded file.
+- Severity and confidence summary.
+- Suggested next steps and `kubectl` commands.
+- Sample log for system testing.
+- Docker support for simple local runs.
+- Python virtual environment support for development.
 
-After the project is already on your machine, run this one command from the project folder:
+## Dashboard Overview
+
+The dashboard has two main areas.
+
+### Upload Panel
+
+Use this panel to:
+
+- Choose a log, manifest, event output, zip bundle, gzip file, or other file.
+- Add optional context such as namespace, pod name, deployment name, or cluster symptom.
+- Start analysis by clicking **Analyze**.
+
+### Result Panel
+
+After analysis, this panel shows:
+
+- Top suspected issue.
+- Severity and confidence.
+- File metadata.
+- Log level counts.
+- Matching Kubernetes findings.
+- Evidence lines from the uploaded file.
+- Next steps for investigation.
+- Suggested `kubectl` commands.
+- **Clear Analysis** button to return to the blank screen.
+
+## Issues Currently Detected
+
+K8s LogPilot can detect common Kubernetes signals such as:
+
+- `CrashLoopBackOff`
+- `ImagePullBackOff`
+- `ErrImagePull`
+- `OOMKilled`
+- `FailedScheduling`
+- Liveness, readiness, and startup probe failures
+- Missing ConfigMaps or Secrets
+- RBAC forbidden or unauthorized errors
+- DNS and CoreDNS issues
+- Network timeouts and connection failures
+- TLS certificate errors
+- Persistent volume and mount failures
+- Node pressure and node readiness issues
+- YAML or manifest validation errors
+- Admission webhook, quota, and policy denials
+- Generic application errors such as `ERROR`, `FATAL`, `PANIC`, exceptions, and tracebacks
+
+## Quick Start For New Users
+
+Choose one path:
+
+- Use Docker if you only want to run the dashboard.
+- Use Python local installation if you want to change the Django code.
+- Use Docker Hub if a published image is available in your Docker Hub account.
+
+You need one copy of this project first. Get it by cloning the Git repository, downloading the project ZIP, or copying the project folder to your machine.
+
+If using Git:
 
 ```bash
-./run_local.sh
+git clone <repository-url>
+cd "<repository-folder>"
 ```
 
-Then open:
+If using a ZIP:
+
+```bash
+unzip <downloaded-file>.zip
+cd "<unzipped-folder>"
+```
+
+## Recommended Installation: Docker
+
+Docker is the easiest way for a new user to run the app.
+
+### Step 1: Install Docker
+
+Install Docker Desktop:
+
+```text
+https://www.docker.com/products/docker-desktop/
+```
+
+After installation, start Docker Desktop.
+
+Check Docker:
+
+```bash
+docker version
+```
+
+### Step 2: Go To The Project Folder
+
+```bash
+cd "/path/to/K8s LogPilot project"
+```
+
+Example:
+
+```bash
+cd "/Users/shubham.godha/Documents/Github/K8s/Qwen Installation and Basic configuration."
+```
+
+### Step 3: Build The Image From Source
+
+```bash
+docker build -t k8s-logpilot:1.0.0 -t k8s-logpilot:latest .
+```
+
+The Docker image collects static files during build and uses WhiteNoise so the CSS and JavaScript load correctly when the app runs in a container.
+
+### Step 4: Run The Container
+
+```bash
+docker run --rm --name k8s-logpilot -p 8000:8000 k8s-logpilot:latest
+```
+
+This forwards local port `8000` to container port `8000`.
+
+Open:
 
 ```text
 http://127.0.0.1:8000/
 ```
 
-The script will:
+### Step 5: Test With Sample Data
 
-1. Create `.venv` if it does not exist.
-2. Install packages from `requirements.txt`.
-3. Apply Django migrations.
-4. Start the local Django server.
+Open the sample result page:
 
-## First-Time Setup
+```text
+http://127.0.0.1:8000/system-test/sample-result/
+```
 
-Use these steps if you want to run everything manually.
+Or upload this sample file manually:
+
+```text
+sample_logs/k8s_failure_sample.log
+```
+
+Expected result:
+
+- Top issue: container repeatedly restarting.
+- Severity: critical.
+- Findings include CrashLoopBackOff, OOMKilled, image pull, probe, scheduling, RBAC, storage, and YAML validation signals.
+
+### Step 6: Stop The Container
+
+Press `CTRL+C` in the terminal running Docker.
+
+If the container is running in the background:
+
+```bash
+docker stop k8s-logpilot
+```
+
+## Run From Docker Hub
+
+If the image is already published to Docker Hub, a new user can run it without building from source.
+
+Pull the image:
+
+```bash
+docker pull <your-dockerhub-username>/k8s-logpilot:latest
+```
+
+Run the image:
+
+```bash
+docker run --rm --name k8s-logpilot -p 8000:8000 <your-dockerhub-username>/k8s-logpilot:latest
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000/
+```
+
+## Run On Another Port
+
+If port `8000` is already in use, map a different local port:
+
+```bash
+docker run --rm --name k8s-logpilot -p 8080:8000 k8s-logpilot:latest
+```
+
+Open:
+
+```text
+http://127.0.0.1:8080/
+```
+
+## Python Local Installation
+
+Use this option if you want to run or modify the Django source directly.
+
+### Step 1: Install Python
+
+Use Python 3.9 or newer.
+
+Check Python:
+
+```bash
+python3 --version
+```
+
+### Step 2: Create Virtual Environment
 
 ```bash
 python3 -m venv .venv
+```
+
+### Step 3: Install Dependencies
+
+```bash
 .venv/bin/python -m pip install -r requirements.txt
+```
+
+### Step 4: Apply Database Migrations
+
+```bash
 .venv/bin/python manage.py migrate
+```
+
+### Step 5: Start The App
+
+```bash
 .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload
 ```
 
@@ -52,232 +252,186 @@ Open:
 http://127.0.0.1:8000/
 ```
 
-## Run On A Different Port
+## One-Command Local Start
 
-Use environment variables with the startup script:
+After dependencies are available, you can use:
+
+```bash
+./run_local.sh
+```
+
+This script:
+
+1. Creates `.venv` if needed.
+2. Installs dependencies.
+3. Applies migrations.
+4. Starts the Django server.
+
+Use another port:
 
 ```bash
 PORT=8010 ./run_local.sh
 ```
 
-Then open:
+## Docker Hub Push
 
-```text
-http://127.0.0.1:8010/
+Login:
+
+```bash
+docker login
 ```
 
-## System Testing With Sample Log
+Push to your Docker Hub account:
 
-A sample Kubernetes failure log is included here:
-
-```text
-sample_logs/k8s_failure_sample.log
+```bash
+DOCKERHUB_USERNAME=<your-dockerhub-username> ./scripts/docker_build_push.sh
 ```
 
-Testing steps:
-
-1. Start the app with `./run_local.sh`.
-2. Open `http://127.0.0.1:8000/`.
-3. Click **Choose a file**.
-4. Select `sample_logs/k8s_failure_sample.log`.
-5. Optionally type context such as `payments namespace system test`.
-6. Click **Analyze**.
-7. Confirm the result shows findings such as CrashLoopBackOff, ImagePullBackOff, OOMKilled, failed probes, scheduling issues, RBAC errors, storage problems, and YAML validation issues.
-8. Click **Clear Analysis**.
-9. Confirm the screen returns to **Ready for analysis**.
-
-## Step-By-Step Application Flow
-
-1. The browser loads the home page from `analyzer.views.index`.
-2. Django renders `analyzer/templates/analyzer/index.html`.
-3. The user selects a log file and clicks **Analyze**.
-4. The upload form is validated by `analyzer.forms.LogUploadForm`.
-5. The uploaded file is passed to `analyzer.services.analyze_uploaded_file`.
-6. The analyzer reads the file in memory.
-7. The analyzer extracts readable text from plain text, gzip, zip, or binary-like content.
-8. Each Kubernetes rule checks the extracted text for known issue patterns.
-9. Matching rules become findings with severity, confidence, evidence lines, next steps, and commands.
-10. Django renders the result on the same page.
-11. Clicking **Clear Analysis** sends a normal `GET /` request.
-12. The page reloads with no result data and returns to the original blank state.
-
-## Important Files
+This publishes:
 
 ```text
-manage.py
+<your-dockerhub-username>/k8s-logpilot:1.0.0
+<your-dockerhub-username>/k8s-logpilot:latest
 ```
 
-Starts Django commands such as `runserver`, `migrate`, and `test`.
+## Useful Environment Variables
+
+The container supports these variables:
 
 ```text
-log_analysis_site/settings.py
+DJANGO_DEBUG
+DJANGO_ALLOWED_HOSTS
+DJANGO_CSRF_TRUSTED_ORIGINS
+DJANGO_SECRET_KEY
+SQLITE_PATH
 ```
 
-Main Django settings file. It enables the `analyzer` app, local host access, SQLite, templates, static files, and upload size limits.
+Example:
 
-```text
-log_analysis_site/urls.py
-```
-
-Routes `/` to the analyzer app and `/admin/` to Django admin.
-
-```text
-analyzer/forms.py
-```
-
-Defines the upload form, validates the uploaded file, and limits uploads to 25 MB.
-
-```text
-analyzer/views.py
-```
-
-Handles the home page. It accepts uploads, calls the analyzer service, and sends results to the template.
-
-```text
-analyzer/services.py
-```
-
-Contains the local Kubernetes analysis engine. This file extracts text, applies issue-detection rules, builds findings, counts severity and log levels, and returns structured result data.
-
-```text
-analyzer/templates/analyzer/index.html
-```
-
-Main HTML page for the upload area, result area, findings, suggested commands, and Clear Analysis button.
-
-```text
-analyzer/static/analyzer/styles.css
-```
-
-Main styling for the local web interface.
-
-```text
-analyzer/static/analyzer/app.js
-```
-
-Small browser script that updates the selected file name and drag/drop visual state.
-
-```text
-analyzer/tests.py
-```
-
-Automated tests for the analyzer service, upload flow, and clear/reset behavior.
-
-```text
-run_local.sh
-```
-
-One-command local startup script.
-
-```text
-CHANGELOG.md
-```
-
-Tracks project changes by version. Current release starts at `1.0.0`.
-
-```text
-VERSION
-```
-
-Stores the current application version.
-
-## How The Analyzer Works
-
-The analyzer uses local rules in `analyzer/services.py`. Each rule contains:
-
-- A rule ID.
-- A title shown to the user.
-- A category.
-- A severity level.
-- Search patterns.
-- A short explanation.
-- Next steps.
-- Suggested `kubectl` commands.
-
-When a file is uploaded, the analyzer:
-
-1. Reads the uploaded bytes.
-2. Detects whether the file is plain, gzip, zip, or binary-like.
-3. Extracts readable text.
-4. Scans each line against Kubernetes issue patterns.
-5. Stores up to six evidence lines for each finding.
-6. Sorts findings by severity and occurrence count.
-7. Builds the final result shown in the UI.
-
-## Current Kubernetes Issue Coverage
-
-- CrashLoopBackOff and restart backoff.
-- ImagePullBackOff and image pull failures.
-- OOMKilled and exit code 137.
-- FailedScheduling and insufficient resources.
-- Liveness, readiness, and startup probe failures.
-- Missing ConfigMaps, Secrets, and container config errors.
-- RBAC forbidden or unauthorized errors.
-- Network connection errors and timeouts.
-- TLS certificate errors.
-- Persistent volume and mount failures.
-- Node health issues.
-- DNS/CoreDNS problems.
-- YAML and manifest validation errors.
-- Admission controller, quota, and policy denials.
-- Generic fatal, panic, error, exception, failed, and traceback signals.
-
-## Project Guide Files
-
-The v1.0.0 project guide explains the code flow, startup process, analyzer internals, system test checklist, and change tracking approach.
-
-```text
-docs/Log_Analysis_by_Shubham_v1.0.0_Guide.docx
-docs/Log_Analysis_by_Shubham_v1.0.0_Guide.pdf
+```bash
+docker run --rm --name k8s-logpilot \
+  -p 8000:8000 \
+  -e DJANGO_DEBUG=0 \
+  -e DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost \
+  k8s-logpilot:latest
 ```
 
 ## Run Tests
 
 ```bash
+.venv/bin/python manage.py check
 .venv/bin/python manage.py test
 ```
 
-Run Django checks:
-
-```bash
-.venv/bin/python manage.py check
-```
-
-## Version And Change Tracking
-
-This project starts at version `1.0.0`.
-
-For future changes:
-
-1. Update `VERSION` when a new version is ready.
-2. Add a new section to `CHANGELOG.md`.
-3. Use semantic versioning:
-   - Patch change: `1.0.1` for small fixes.
-   - Minor change: `1.1.0` for new features that do not break existing usage.
-   - Major change: `2.0.0` for large changes or breaking behavior.
-4. Keep the newest changelog section at the top.
-
 ## Troubleshooting
 
-If port `8000` is busy:
+### Page Looks Like Plain HTML
+
+This usually means static CSS did not load.
+
+Check:
 
 ```bash
-PORT=8010 ./run_local.sh
+curl http://127.0.0.1:8000/static/analyzer/styles.css
 ```
 
-If dependencies are missing:
+Expected: HTTP `200`.
+
+If running Docker, rebuild the image:
+
+```bash
+docker build -t k8s-logpilot:1.0.0 -t k8s-logpilot:latest .
+docker stop k8s-logpilot
+docker run --rm --name k8s-logpilot -p 8000:8000 k8s-logpilot:latest
+```
+
+Hard-refresh the browser:
+
+```text
+Cmd + Shift + R
+```
+
+### Port Is Already In Use
+
+Use another local port:
+
+```bash
+docker run --rm --name k8s-logpilot -p 8080:8000 k8s-logpilot:latest
+```
+
+### Docker Cannot Connect
+
+Make sure Docker Desktop is running:
+
+```bash
+docker version
+```
+
+### Dependencies Fail To Install
+
+Retry:
 
 ```bash
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-If the database has not been created:
+## Documentation Files
 
-```bash
-.venv/bin/python manage.py migrate
+Project guide:
+
+```text
+docs/K8s_LogPilot_v1.0.0_Guide.docx
+docs/K8s_LogPilot_v1.0.0_Guide.pdf
 ```
 
-If the browser does not show new template or CSS changes, refresh the page.
+System integration report:
+
+```text
+docs/K8s_LogPilot_System_Integration_v1.0.0.docx
+docs/K8s_LogPilot_System_Integration_v1.0.0.pdf
+docs/screenshots/
+```
+
+Archived README:
+
+```text
+archive/README_1.0.0_archived_2026-06-15.md
+```
+
+## Limitations And Cons
+
+K8s LogPilot is useful for quick triage, but it has important limitations.
+
+- It is rule-based in version `1.0.0`; it does not yet use a live LLM or external AI model.
+- It suggests likely issues, but it does not prove root cause.
+- It should not replace manual investigation by an engineer.
+- It does not connect directly to a Kubernetes cluster.
+- It does not run `kubectl` commands automatically.
+- It does not store analysis history.
+- It does not include login, authentication, or multi-user access.
+- It uses SQLite for local app data, which is fine for local use but not ideal for shared production deployments.
+- File extraction is best for readable logs, text, gzip, zip, and printable strings from binary-like files.
+- Some formats such as screenshots, PDFs, or proprietary binary bundles may not produce useful text.
+- Very large files are limited to 25 MB by default.
+- The analyzer may miss custom application failures that do not match the current ruleset.
+- The analyzer may show multiple findings from one noisy log file; human judgment is still needed to prioritize.
+- The Docker container uses Django's built-in development server for local use, not a production-grade WSGI server.
+
+## Good Use Cases
+
+- Local Kubernetes troubleshooting.
+- Support triage.
+- Incident review preparation.
+- Junior engineer enablement.
+- Fast review of `kubectl describe`, `kubectl logs`, and event dumps.
+- Demo or internal tooling proof of concept.
+
+## Not Recommended For
+
+- Public internet exposure without additional hardening.
+- Production multi-user deployments without authentication and a production WSGI server.
+- Regulated data workflows without security review.
+- Automated remediation without engineer review.
 
 ## Project Layout
 
@@ -288,10 +442,13 @@ analyzer/
   static/analyzer/
   templates/analyzer/
   tests.py
+archive/
 docs/
 log_analysis_site/
 sample_logs/
+scripts/
 CHANGELOG.md
+Dockerfile
 README.md
 VERSION
 manage.py
